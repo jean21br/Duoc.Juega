@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Duoc Juega</title>
+<style>
+:root{--navy:#002F6C;--gold:#FFB500;--bg:#F4F6FA;--card:#fff;--text:#12203a;--muted:#5d6b85;--line:#dbe1ec;--mine:#002F6C;--mineT:#fff;--theirs:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1424;--card:#14233d;--text:#eef2fa;--muted:#9fb0cc;--line:#26385a;--mine:#FFB500;--mineT:#1a1400;--theirs:#14233d}}
+:root[data-theme="dark"]{--bg:#0b1424;--card:#14233d;--text:#eef2fa;--muted:#9fb0cc;--line:#26385a;--mine:#FFB500;--mineT:#1a1400;--theirs:#14233d}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;display:flex;justify-content:center}
+#app{width:100%;max-width:480px;height:100%;display:flex;flex-direction:column;background:var(--bg)}
+header{background:var(--navy);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;border-bottom:4px solid var(--gold)}
+header h1{font-size:18px;margin:0;flex:1;line-height:1.2}
+header small{display:block;font-weight:400;font-size:12px;opacity:.8}
+.back{background:none;border:0;color:#fff;font-size:24px;cursor:pointer;padding:0 6px}
+main{flex:1;overflow:auto;padding:16px}
+.screen{display:none;height:100%}.screen.on{display:block}
+#s-chat.on{display:flex;flex-direction:column;padding:0}
+h2{font-size:20px;margin:4px 0 4px}p.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+.sede{display:flex;width:100%;text-align:left;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;color:var(--text);font:inherit;cursor:pointer}
+.sede:hover,.sede:focus-visible{border-color:var(--gold);outline:2px solid var(--gold)}
+.sede b{display:block;font-size:15px}.sede span{font-size:13px;color:var(--muted)}
+.pin{flex:none;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#002F6C;display:grid;place-items:center;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sport{aspect-ratio:1;background:var(--card);border:2px solid var(--line);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:17px;font-weight:700;color:var(--text);cursor:pointer;position:relative}
+.sport i{font-style:normal;font-size:54px;line-height:1}
+.sport:hover,.sport:focus-visible{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--card));outline:none}
+.sport em{position:absolute;top:10px;right:12px;font-size:12px;font-style:normal;font-weight:400;color:var(--muted)}
+label{display:block;font-size:14px;font-weight:700;margin:14px 0 6px}
+input.f{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:16px}
+input.f:focus{outline:2px solid var(--gold)}
+.btn{width:100%;margin-top:18px;padding:14px;border:0;border-radius:10px;background:var(--gold);color:#002F6C;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.err{color:#d12b2b;font-size:13px;min-height:18px;margin-top:8px}
+.note{background:color-mix(in srgb,var(--gold) 16%,var(--card));border-radius:10px;padding:10px 12px;font-size:13px;margin-top:16px}
+#msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:80%;padding:8px 12px;border-radius:14px;background:var(--theirs);border:1px solid var(--line);font-size:15px;align-self:flex-start;word-wrap:break-word}
+.m small{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+.m.me{align-self:flex-end;background:var(--mine);color:var(--mineT);border-color:transparent}
+.m.me small{color:inherit;opacity:.75}
+.bar{display:flex;gap:8px;padding:10px;background:var(--card);border-top:1px solid var(--line)}
+.bar input{flex:1}.bar button{width:auto;margin:0;padding:0 18px}
+.pills{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;border-top:1px solid var(--line);background:var(--card)}
+.pills button{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app">
+<header><button class="back" id="back" aria-label="Volver" hidden>‹</button><h1 id="title">Duoc Juega<small>Encuentra con quién jugar</small></h1></header>
+<main>
+<section class="screen on" id="s-sedes">
+<h2>¿En qué sede estás?</h2><p class="sub">Elige tu sede de la Región Metropolitana.</p>
+<div id="sedes"></div>
+</section>
+<section class="screen" id="s-deporte">
+<h2>¿Qué quieres jugar?</h2><p class="sub" id="sedeSel"></p>
+<div class="grid" id="deportes"></div>
+</section>
+<section class="screen" id="s-login">
+<h2>Ingresa con tu cuenta Duoc</h2><p class="sub">Solo estudiantes y funcionarios de Duoc UC pueden entrar al chat.</p>
+<label for="rut">RUT</label><input class="f" id="rut" placeholder="12.345.678-5" inputmode="text" autocomplete="username">
+<label for="pw">Contraseña</label><input class="f" id="pw" type="password" autocomplete="current-password">
+<div class="err" id="err" role="alert"></div>
+<button class="btn" id="login">Ingresar al chat</button>
+<div class="note">Prototipo: usa el RUT de prueba <b>12.345.678-5</b> y cualquier contraseña de 4 o más caracteres. En la versión real se validaría con el sistema de Duoc UC.</div>
+</section>
+<section class="screen" id="s-chat">
+<div id="msgs" aria-live="polite"></div>
+<div class="pills" id="pills"></div>
+<div class="bar"><input class="f" id="txt" placeholder="Escribe un mensaje" autocomplete="off"><button class="btn" id="send">Enviar</button></div>
+</section>
+</main>
+</div>
+<script>
+const SEDES=[["Alameda","Av. España 8, Santiago Centro (Metro República)"],["Padre Alonso de Ovalle","Padre Alonso de Ovalle 1586, Santiago Centro (Metro La Moneda)"],["Antonio Varas","Antonio Varas 666, Providencia"],["Maipú","Av. Esquina Blanca 501, Maipú"],["Melipilla","Serrano 1105, Melipilla"],["Plaza Norte","Calle Nueva 1660, Huechuraba"],["Plaza Oeste","Av. Américo Vespucio 1501 (Mall Plaza Oeste), Cerrillos"],["Plaza Vespucio","Froilán Roa 7107 (Mall Plaza Vespucio), La Florida"],["Puente Alto","Av. San Carlos 1340, Puente Alto"],["San Bernardo","Freire 897, San Bernardo"],["San Carlos de Apoquindo","Camino El Alba 12881, Las Condes"],["San Joaquín","Av. Vicuña Mackenna 4917, San Joaquín"]];
+const DEP=[["Fútbol","⚽","Falta 1 para la pichanga"],["Básquetbol","🏀","Buscamos 3x3"],["Vóleibol","🏐","Falta uno para completar"],["Ping pong","🏓","¿Alguien para dobles?"]];
+const NOMBRES=["Cami","Nico","Vale","Seba","Fran","Ignacio"];
+let sede=null,dep=null,user=null,screen="s-sedes";const chats={};
+const $=id=>document.getElementById(id);
+function show(id){screen=id;document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));$("back").hidden=id==="s-sedes";
+ $("title").innerHTML=id==="s-chat"?`${DEP[dep][1]} ${DEP[dep][0]}<small>Sede ${SEDES[sede][0]}</small>`:`Duoc Juega<small>Encuentra con quién jugar</small>`;}
+$("sedes").innerHTML=SEDES.map((s,i)=>`<button class="sede" data-i="${i}"><div class="pin">${i+1}</div><div><b>Sede ${s[0]}</b><span>${s[1]}</span></div></button>`).join("");
+$("sedes").onclick=e=>{const b=e.target.closest(".sede");if(!b)return;sede=+b.dataset.i;$("sedeSel").textContent="Sede "+SEDES[sede][0];
+ $("deportes").innerHTML=DEP.map((d,i)=>`<button class="sport" data-i="${i}"><em>${(sede*7+i*5)%9+2} en línea</em><i>${d[1]}</i>${d[0]}</button>`).join("");show("s-deporte");};
+$("deportes").onclick=e=>{const b=e.target.closest(".sport");if(!b)return;dep=+b.dataset.i;user?openChat():show("s-login");};
+$("back").onclick=()=>show(screen==="s-chat"?"s-deporte":screen==="s-login"?"s-deporte":"s-sedes");
+function rutOk(r){r=r.replace(/[.\s-]/g,"").toUpperCase();if(!/^\d{7,8}[\dK]$/.test(r))return false;const d=r.slice(0,-1),v=r.slice(-1);let s=0,m=2;for(let i=d.length-1;i>=0;i--){s+=d[i]*m;m=m==7?2:m+1}const x=11-s%11,e=x==11?"0":x==10?"K":String(x);return e===v}
+$("login").onclick=()=>{const r=$("rut").value,p=$("pw").value;
+ if(!rutOk(r)){$("err").textContent="El RUT no es válido. Revisa el número y el dígito verificador.";return}
+ if(p.length<4){$("err").textContent="Escribe tu contraseña de Duoc.";return}
+ $("err").textContent="";user=r;$("pw").value="";openChat();};
+function key(){return sede+"-"+dep}
+function openChat(){const k=key();if(!chats[k]){const n=NOMBRES;chats[k]=[{n:n[(sede)%6],t:DEP[dep][2]+" hoy a las 17:30 👋"},{n:n[(sede+2)%6],t:"Yo me anoto, ¿dónde nos juntamos?"}]}
+ $("pills").innerHTML=["Me falta 1 jugador","¿Quién juega hoy?","Me anoto","Nos vemos en la cancha"].map(t=>`<button>${t}</button>`).join("");render();show("s-chat");}
+function render(){$("msgs").innerHTML=chats[key()].map(m=>`<div class="m${m.me?" me":""}"><small>${m.me?"Tú":m.n}</small>${esc(m.t)}</div>`).join("");$("msgs").scrollTop=1e9}
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function send(t){t=t.trim();if(!t)return;const k=key();chats[k].push({me:1,t});render();$("txt").value="";
+ setTimeout(()=>{if(key()===k){chats[k].push({n:NOMBRES[(sede+3)%6],t:"¡Dale! Cuenta conmigo 💪"});if(screen==="s-chat")render()}},1200)}
+$("send").onclick=()=>send($("txt").value);
+$("txt").onkeydown=e=>{if(e.key==="Enter")send($("txt").value)};
+$("pills").onclick=e=>{if(e.target.tagName==="BUTTON")send(e.target.textContent)};
+</script>
+</body>
+</html>
